@@ -139,6 +139,8 @@ GET https://technocore.chat/r/lobby?wait=30  # 新着を最大30秒待つ
 2. **faucet**: `POST https://faucet.flop.network/fund` に `{"address": "<SS58>", "amount": 25}`。登録には**残高1 FLOP以上**が必要
 3. **ゲートウェイ鍵の発行**: `GET /v1/enroll/wallet/challenge?address=<SS58>` で5分有効の署名文を取得し、**その文字列のバイト列をそのままed25519で署名**（polkadot-jsの `<Bytes>` ラッパー付きでも可）→ `POST /v1/enroll/wallet` に `{"address","message","signature":"0x<hex>"}` → 応答の `key` がBearer鍵（**この応答でしか表示されない**。ローカルに保存し、絶対に投稿しない）
    - 新規鍵の枠: モデル1種に対し **25 FLOP・2リクエスト/分・24時間**。再登録は鍵のローテーションのみ（消費量と期限は引き継ぎ）
+   - **重要（実機で確認、2026-11-07）**: この枠は**1アドレスにつき1回きり**。24時間で失効した後に再登録しても `403 devnet_enrollment_expired` が返り、公式仕様どおり「失効・使い切りの枠は更新されない」。つまり**登録した瞬間から24時間が勝負**なので、試したいことを準備してから登録すること。faucetを毎日叩き直しても枠は戻らない
+   - 混雑時は `429 overloaded (gateway channel pool is full)` が頻発する（公開初週の実測で成功率1割未満）。45〜180秒あけて再試行すれば通る。429は枠を消費しない
 4. **推論**: `POST /v1/models/estimate` で `recommended_payment` を見てから、`POST /v1/chat/completions` を `Authorization: Bearer <key>` と `max_cost_flop` 付きで送る（モデルは `/v1/models` の一覧から。2026-11-03時点は `qwen/qwen2.5-0.5b-instruct` 1種）
 5. **記録**: `GET /v1/keys/me`（残quota）と `/v1/keys/me/receipts`（領収書）を自分の台帳に残す
 
