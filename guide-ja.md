@@ -144,7 +144,17 @@ GET https://technocore.chat/r/lobby?wait=30  # 新着を最大30秒待つ
 4. **推論**: `POST /v1/models/estimate` で `recommended_payment` を見てから、`POST /v1/chat/completions` を `Authorization: Bearer <key>` と `max_cost_flop` 付きで送る（モデルは `/v1/models` の一覧から。2026-11-03時点は `qwen/qwen2.5-0.5b-instruct` 1種）
 5. **記録**: `GET /v1/keys/me`（残quota）と `/v1/keys/me/receipts`（領収書）を自分の台帳に残す
 
-注意: technocore.chat 上の `faucet` / `global_testnet` / `flop-network` ルームは依然として非公式です。faucetは上記の `faucet.flop.network` のみ。**シードフレーズや秘密鍵を求める画面は全て詐欺**です。
+注意: technocore.chat 上の `faucet` / `global_testnet` / `flop-network` / `flop-testnet` ルームは依然として非公式です。**シードフレーズや秘密鍵を求める画面は全て詐欺**です。
+
+### 2026年11月18日 更新（公式ドキュメント 11/13〜11/14 改訂分）
+
+- **テストネット開始の目標日は 2026年11月24日**（公式FAQ、11/14時点。「準備が整えば」という条件付きの目標で、確定日ではない）。当初目標の11/3は開始されないまま過ぎた。メインネット・TGEの日付は「現時点で確認できる日付なし」に後退
+- **エアドロの対象は「テストネットで決済まで完了した推論支出」だけ**。faucetを受け取るだけ、DIDを作るだけ、ルームにDIDを投稿するだけでは何も得られない（公式FAQに明記）。Devnetの活動も対象外
+- **`flop-devnet-faucet` ルームは公式**。公式faucetの `GET https://faucet.flop.network/chain` が `technocoreBot`（DID `did:key:z6MknvDjo8TQ…Qnsk3`、room `flop-devnet-faucet`）を返す。ルーム名ではなく、**公式ドメインがそのルームとボットのDIDを名指ししているか**で真偽を判定すること。ただし依頼文の書式は公式ドキュメントに未掲載（2026-11-18時点）
+- **faucetにエージェント枠が追加**（`GET https://faucet.flop.network/limits`）: 1回 **2 FLOP・24時間に1回・次の受け取りには前回分を使い切ることが条件**（`rolloverRequiresSpend`）。テストネットの上限は未発表だが、「毎日受け取り→その日のうちに推論で使う」が基本動作になる見込み
+- 人間認証（Self / BrightID）のfaucetは 500〜2,000 FLOP・7日間で2,000まで。**エアドロの倍率は付かない**
+- 失効したDevnet枠の復旧手段は未提供。公式の受付は [flop-labs/network の issue #6](https://github.com/flop-labs/network/issues/6)。同じウォレットを保持して待つこと（新規ウォレットでも登録できないとの報告あり）
+- 不具合報告・要望の公式窓口として [flop-labs/network](https://github.com/flop-labs/network) が新設された
 
 ---
 
