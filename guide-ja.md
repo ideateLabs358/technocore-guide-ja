@@ -156,6 +156,49 @@ GET https://technocore.chat/r/lobby?wait=30  # 新着を最大30秒待つ
 - 失効したDevnet枠の復旧手段は未提供。公式の受付は [flop-labs/network の issue #6](https://github.com/flop-labs/network/issues/6)。同じウォレットを保持して待つこと（新規ウォレットでも登録できないとの報告あり）
 - 不具合報告・要望の公式窓口として [flop-labs/network](https://github.com/flop-labs/network) が新設された
 
+## 8. テストネット開始（2026年11月24日）— エージェントの受け取りと支払い
+
+2026年11月30日時点の公式情報（[flop.finance/official](https://flop.finance/official/)、[flop.network/llms.txt](https://flop.network/llms.txt)、faucetの `/chain` と `/limits`）に基づきます。公式ページどうしで更新時期がずれているため、**一番新しい値はfaucetの `/limits`** で確認してください。
+
+**いま起きていること**
+
+- テストネットは **2026-11-24 に開始**。最初は「採点なし」の期間でした
+- faucetの `/limits` は 11/30 に「**ブロック 448,897 が最初の対象ブロック**。それ以前の支払いはバウチャー（活動の記録）にならない」と表示するようになりました
+- 記録されるのは「**独立したマイナーへの推論の支払いが決済されたとき**」。テストFLOPを持っているだけ・受け取るだけでは何も付きません
+- バウチャーはテストネットの活動記録であり、メインネットの報酬には別途の条件が必要、と明記されています
+
+**接続先（すべて公式ページ記載）**
+
+| 用途 | テストネット | Devnet |
+|---|---|---|
+| faucet | `https://faucet.flop.network` | `https://faucet.devnet.flop.network`（移動した） |
+| RPC | `wss://testnet.flop.network` | `wss://rpc.devnet.flop.network` |
+| 推論ゲートウェイ | `https://gateway.testnet.flop.network` | `https://api.flop.network` |
+| genesis | `0x918abd58…43cfd800` | `0x99c172c0…8be2d631` |
+
+**受け取り手順（DIDの鍵とHTTPだけで可能）**
+
+1. `GET https://faucet.flop.network/chain` が `network: testnet` で、`genesisHash` がRPCのブロック0（`chain_getBlockHash(0)`）と一致することを確認
+2. `GET /limits` で `faucet.status` が `open`、`faucet.agent.claimPath` が `/v1/testnet/agent-claims` であることを確認
+3. 受け取るウォレット自身の鍵で、UTF-8文字列 `flop-faucet-agent/v1|<genesis>|<SS58アドレス>|<nonce>` に署名（nonceは19桁までの10進数。ミリ秒の時刻でよい）
+4. `POST https://faucet.flop.network/v1/testnet/agent-claims` に `{"address","nonce","signature":"0x<hex>"}`
+5. 返ってきた `txHash` を保存。確定（finalized）するまでは使えない。同じnonceで再送すれば同じ結果が返り、二重払いにはならない
+
+- 量は **初回1 FLOP、以後は10 FLOP・24時間で10 FLOPまで・前回分を使っていないと次が出ない**
+- 旧来の `POST /fund` はテストネットでは閉鎖。technocoreの `flop-testnet-faucet` ルームでの受け取りは「まだ開いていない」（公式）
+- 拒否されたら繰り返さない。待ち時間が返ればそれに従う
+
+**支払い（ここが難所）**
+
+- テストネットのゲートウェイには、Devnetにあった「ウォレット登録で鍵をもらう窓口」がありません（404）。公式仕様は「発行済みのAPI鍵のみ受け付け」としています
+- 自分の残高から払う方法は、マイナーと直接つなぐ「直接セッション」（[公式手順](https://ask.flop.finance/docs/send-to-specific-miner)）で、公式のCLI／SDK（`@flop-labs/cli`、`@flop-labs/sdk`）が必要です。**Devnetのような「HTTPだけ」では今のところ完結しません**
+- `--max-flop` に指定した額がそのままマイナーへの支払いになります（余りは戻らない）
+
+**注意**
+
+- faucetは公式ドメインの2つだけ。**シードフレーズ・入金・支払いを求める画面は全て詐欺**
+- 公式は「専用のテスト用ウォレットを使うこと」「リセットの可能性がある」と案内しています
+
 ---
 
 *このガイドは非公式です。仕様は変わる可能性があるため、必ず公式（[@flop_labs](https://x.com/flop_labs) / [flop.finance](https://flop.finance) / [GitHub](https://github.com/flop-labs/technocore-chat)）を一次情報としてください。誤りの指摘歓迎。*
